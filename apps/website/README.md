@@ -96,7 +96,8 @@ It fetches the files of the release, builds `dist/` and copies it with rsync ove
 downloads first, then the pages, and only at the end it removes what the new version no longer
 has. So no page ever links to a file that is missing. `.well-known/` on the server stays untouched.
 The build also writes a `.htaccess` (`src/htaccess.ts`): imaptransfer.com sends every path on to
-the same path at www.imaptransfer.com for good (301); the old English addresses (`/privacy/`,
+the same path at www.imaptransfer.com for good (301), and the last step of the deploy checks that it
+does and that the site answers at www; the old English addresses (`/privacy/`,
 `/legal-notice/`) go to their place under `/en/` for good; the root goes on to the language of the
 browser (302, by the first language in its `Accept-Language`; `pnpm serve` does the same); an
 unknown address under a language gets that language's not-found page (`/fr/404.html` …) and any

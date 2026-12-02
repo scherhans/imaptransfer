@@ -136,3 +136,20 @@ jobs:
           fi
           # Then the pages. What the new version no longer has goes last; .well-known stays.
           rsync -rlc --delete --delete-after --filter='P .well-known/' --chmod=D755,F644 -e "$ssh" "$site/" "$SSH_HOST:$SITE_PATH/"
+
+      - name: Check what went live
+        run: |
+          # The site answers at www, and imaptransfer.com sends every path there for good. A failure
+          # here fails the deploy, so a broken address shows up at once instead of with a visitor.
+          site=https://www.imaptransfer.com
+          bare=https://imaptransfer.com
+          fail=0
+          for url in "$site/en/" "$site/de/" "$site/sitemap.xml"; do
+            code=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' "$url")
+            if [ "$code" != 200 ]; then echo "::error::$url answered $code"; fail=1; fi
+          done
+          for path in / /en/ /de/datenschutz/; do
+            got=$(curl -sS -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' "$bare$path")
+            if [ "$got" != "301 $site$path" ]; then echo "::error::$bare$path should go to $site$path for good, got: $got"; fail=1; fi
+          done
+          exit "$fail"
